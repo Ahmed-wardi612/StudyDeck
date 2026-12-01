@@ -1,49 +1,34 @@
 package com.ahmed.studydeck
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
-import studydeck.shared.generated.resources.Res
-import studydeck.shared.generated.resources.compose_multiplatform
+/** The screens of the app. Simple state-based navigation, no extra library needed. */
+sealed interface Screen {
+    data object Decks : Screen
+    data class DeckDetail(val deckId: String) : Screen
+}
 
 @Composable
-@Preview
 fun App() {
+    val store = remember { DeckStore() }
+    var screen by remember { mutableStateOf<Screen>(Screen.Decks) }
+
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
-            }
+        when (val current = screen) {
+            Screen.Decks -> DeckListScreen(
+                store = store,
+                onOpenDeck = { screen = Screen.DeckDetail(it) },
+            )
+            is Screen.DeckDetail -> DeckDetailScreen(
+                store = store,
+                deckId = current.deckId,
+                onBack = { screen = Screen.Decks },
+            )
         }
     }
 }
