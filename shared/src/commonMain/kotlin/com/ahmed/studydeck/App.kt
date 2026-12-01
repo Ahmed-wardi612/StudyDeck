@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 sealed interface Screen {
     data object Decks : Screen
     data class DeckDetail(val deckId: String) : Screen
+    data class Review(val deckId: String) : Screen
 }
 
 @Composable
@@ -28,6 +29,12 @@ fun App() {
                 store = store,
                 deckId = current.deckId,
                 onBack = { screen = Screen.Decks },
+                onStudy = { screen = Screen.Review(current.deckId) },
+            )
+            is Screen.Review -> ReviewScreen(
+                store = store,
+                deckId = current.deckId,
+                onBack = { screen = Screen.DeckDetail(current.deckId) },
             )
         }
     }
