@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,12 +30,18 @@ import androidx.compose.ui.unit.dp
 fun DeckListScreen(
     store: DeckStore,
     onOpenDeck: (deckId: String) -> Unit,
+    onOpenSync: () -> Unit,
 ) {
     var showAddDeck by remember { mutableStateOf(false) }
     val now = currentTimeMillis()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("StudyDeck") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("StudyDeck") },
+                actions = { TextButton(onClick = onOpenSync) { Text("Sync") } },
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { showAddDeck = true }) { Text("+ New deck") }
         },

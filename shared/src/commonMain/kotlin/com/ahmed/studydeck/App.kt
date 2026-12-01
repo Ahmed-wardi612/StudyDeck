@@ -12,6 +12,7 @@ sealed interface Screen {
     data object Decks : Screen
     data class DeckDetail(val deckId: String) : Screen
     data class Review(val deckId: String) : Screen
+    data object Sync : Screen
 }
 
 @Composable
@@ -24,6 +25,7 @@ fun App() {
             Screen.Decks -> DeckListScreen(
                 store = store,
                 onOpenDeck = { screen = Screen.DeckDetail(it) },
+                onOpenSync = { screen = Screen.Sync },
             )
             is Screen.DeckDetail -> DeckDetailScreen(
                 store = store,
@@ -36,6 +38,7 @@ fun App() {
                 deckId = current.deckId,
                 onBack = { screen = Screen.DeckDetail(current.deckId) },
             )
+            Screen.Sync -> SyncScreen(store = store, onBack = { screen = Screen.Decks })
         }
     }
 }

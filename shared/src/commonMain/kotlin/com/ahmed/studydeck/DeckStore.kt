@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.serialization.json.Json
 
 /**
- * Holds all decks in memory as Compose state and saves them to a JSON file
+ * Holds all app data in memory as Compose state and saves it to a JSON file
  * after every change. Shared by Android and Desktop.
  */
 class DeckStore {
@@ -15,19 +15,39 @@ class DeckStore {
         prettyPrint = true
     }
 
-    var decks: List<Deck> by mutableStateOf(load())
-        private set
+    private var data: AppData by mutableStateOf(load())
+
+    val decks: List<Deck> get() = data.decks
 
     fun deck(id: String): Deck? = decks.find { it.id == id }
+
+    /** The current data, as sent to the other device when syncing. */
+    fun snapshot(): AppData = data
+
+    /** Merges data from the other device into this one, saves it and returns the result. */
+    fun mergeAndSave(remote: AppData): AppData {
+        update(mergeAppData(data, remote))
+        return data
+    }
 
     // ---- Decks ----
 
     fun addDeck(name: String) {
-        update(decks + Deck(id = newId(), name = name.trim()))
+        val deck = Deck(id = newId(), name = name.trim(), updatedAt = currentTimeMillis())
+        update(data.copy(decks = decks + deck))
     }
 
     fun renameDeck(id: String, name: String) =
-        updateDeck(id) { it.copy(name = name.trim()) }
+        updateDeck(id) { it.copy(name = name.trim(), updatedAt = currentTimeMillis()) }
+
+    fun deleteDeck(id: String) {
+        update(
+            data.copy(
+                decks = decks.filterNot { it.id == id },
+                deletedIds = data.deletedIds + (id to currentTimeMillis()),
+            )
+        )
+    }
 
     /**
      * Sets or removes a deck's exam date. Cards scheduled after the exam
@@ -40,41 +60,48 @@ class DeckStore {
         } else {
             val latestDue = now + (examAtMillis - now) / 2
             deck.cards.map { card ->
-                if (card.dueAtMillis > latestDue) card.copy(dueAtMillis = latestDue) else card
+                if (card.dueAtMillis > latestDue) card.copy(dueAtMillis = latestDue, updatedAt = now) else card
             }
         }
-        deck.copy(examAtMillis = examAtMillis, cards = cards)
+        deck.copy(examAtMillis = examAtMillis, cards = cards, updatedAt = now)
     }
-
-    fun deleteDeck(id: String) =
-        update(decks.filterNot { it.id == id })
 
     // ---- Cards ----
 
     fun addCard(deckId: String, front: String, back: String) = updateDeck(deckId) { deck ->
-        deck.copy(
-            cards = deck.cards + Flashcard(
-                id = newId(),
-                front = front.trim(),
-                back = back.trim(),
-                dueAtMillis = currentTimeMillis(), // new cards are due right away
+        val now = currentTimeMillis()
+        val card = Flashcard(
+            id = newId(),
+            front = front.trim(),
+            back = back.trim(),
+            dueAtMillis = now, // new cards are due right away
+            updatedAt = now,
+        )
+        deck.copy(cards = deck.cards + card)
+    }
+
+    fun editCard(deckId: String, cardId: String, front: String, back: String) = updateDeck(deckId) { deck ->
+        val now = currentTimeMillis()
+        deck.copy(cards = deck.cards.map {
+            if (it.id == cardId) it.copy(front = front.trim(), back = back.trim(), updatedAt = now) else it
+        })
+    }
+
+    fun deleteCard(deckId: String, cardId: String) {
+        update(
+            data.copy(
+                decks = decks.map { deck ->
+                    if (deck.id == deckId) deck.copy(cards = deck.cards.filterNot { it.id == cardId }) else deck
+                },
+                deletedIds = data.deletedIds + (cardId to currentTimeMillis()),
             )
         )
     }
 
-    fun editCard(deckId: String, cardId: String, front: String, back: String) = updateDeck(deckId) { deck ->
-        deck.copy(cards = deck.cards.map {
-            if (it.id == cardId) it.copy(front = front.trim(), back = back.trim()) else it
-        })
-    }
-
-    fun deleteCard(deckId: String, cardId: String) = updateDeck(deckId) { deck ->
-        deck.copy(cards = deck.cards.filterNot { it.id == cardId })
-    }
-
     /** Saves a card's new review state (used by the review screen). */
     fun saveCard(deckId: String, card: Flashcard) = updateDeck(deckId) { deck ->
-        deck.copy(cards = deck.cards.map { if (it.id == card.id) card else it })
+        val updated = card.copy(updatedAt = currentTimeMillis())
+        deck.copy(cards = deck.cards.map { if (it.id == card.id) updated else it })
     }
 
     /** Adds a ready-made deck so new users (and judges) can try the app right away. */
@@ -92,32 +119,31 @@ class DeckStore {
             id = newId(),
             name = "Kotlin basics (sample)",
             cards = samples.map { (front, back) ->
-                Flashcard(id = newId(), front = front, back = back, dueAtMillis = now)
+                Flashcard(id = newId(), front = front, back = back, dueAtMillis = now, updatedAt = now)
             },
+            updatedAt = now,
         )
-        update(decks + deck)
+        update(data.copy(decks = decks + deck))
     }
 
     // ---- Internals ----
 
     private fun updateDeck(id: String, transform: (Deck) -> Deck) =
-        update(decks.map { if (it.id == id) transform(it) else it })
+        update(data.copy(decks = decks.map { if (it.id == id) transform(it) else it }))
 
-    private fun update(newDecks: List<Deck>) {
-        decks = newDecks
+    private fun update(newData: AppData) {
+        data = newData
         save()
     }
 
-    private fun load(): List<Deck> = try {
-        readAppFile(FILE_NAME)
-            ?.let { json.decodeFromString(AppData.serializer(), it).decks }
-            ?: emptyList()
+    private fun load(): AppData = try {
+        readAppFile(FILE_NAME)?.let { json.decodeFromString(AppData.serializer(), it) } ?: AppData()
     } catch (e: Exception) {
-        emptyList()
+        AppData()
     }
 
     private fun save() {
-        writeAppFile(FILE_NAME, json.encodeToString(AppData.serializer(), AppData(decks)))
+        writeAppFile(FILE_NAME, json.encodeToString(AppData.serializer(), data))
     }
 
     private companion object {
