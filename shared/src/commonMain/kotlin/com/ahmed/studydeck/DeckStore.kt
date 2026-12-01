@@ -29,6 +29,23 @@ class DeckStore {
     fun renameDeck(id: String, name: String) =
         updateDeck(id) { it.copy(name = name.trim()) }
 
+    /**
+     * Sets or removes a deck's exam date. Cards scheduled after the exam
+     * are pulled forward so they get reviewed before it.
+     */
+    fun setExamDate(deckId: String, examAtMillis: Long?) = updateDeck(deckId) { deck ->
+        val now = currentTimeMillis()
+        val cards = if (examAtMillis == null || examAtMillis <= now) {
+            deck.cards
+        } else {
+            val latestDue = now + (examAtMillis - now) / 2
+            deck.cards.map { card ->
+                if (card.dueAtMillis > latestDue) card.copy(dueAtMillis = latestDue) else card
+            }
+        }
+        deck.copy(examAtMillis = examAtMillis, cards = cards)
+    }
+
     fun deleteDeck(id: String) =
         update(decks.filterNot { it.id == id })
 

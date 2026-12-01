@@ -73,7 +73,7 @@ fun ReviewScreen(
 
     fun rate(rating: Rating) {
         val current = card ?: return
-        store.saveCard(deck.id, Scheduler.review(current, rating, currentTimeMillis()))
+        store.saveCard(deck.id, Scheduler.review(current, rating, currentTimeMillis(), deck.examAtMillis))
         queue = if (rating == Rating.Again) queue.drop(1) + current.id else queue.drop(1)
         reviewedCount++
         if (rating != Rating.Again) rememberedCount++
@@ -128,6 +128,7 @@ fun ReviewScreen(
 
                 else -> ReviewContent(
                     card = card,
+                    examAtMillis = deck.examAtMillis,
                     showAnswer = showAnswer,
                     remaining = queue.size,
                     progress = if (sessionSize == 0) 0f else (sessionSize - queue.distinct().size).toFloat() / sessionSize,
@@ -142,6 +143,7 @@ fun ReviewScreen(
 @Composable
 private fun ReviewContent(
     card: Flashcard,
+    examAtMillis: Long?,
     showAnswer: Boolean,
     remaining: Int,
     progress: Float,
@@ -191,7 +193,7 @@ private fun ReviewContent(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(rating.label, maxLines = 1)
                             Text(
-                                Scheduler.previewLabel(card, rating, now),
+                                Scheduler.previewLabel(card, rating, now, examAtMillis),
                                 style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1,
                             )

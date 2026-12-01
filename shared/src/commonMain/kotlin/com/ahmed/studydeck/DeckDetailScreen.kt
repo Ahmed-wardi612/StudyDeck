@@ -51,6 +51,7 @@ fun DeckDetailScreen(
     var editingCard by remember { mutableStateOf<Flashcard?>(null) }
     var renaming by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var pickingExamDate by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -81,6 +82,13 @@ fun DeckDetailScreen(
             ) {
                 item(key = "study-header") {
                     StudyHeader(dueCount = deck.dueCount(currentTimeMillis()), onStudy = onStudy)
+                }
+                item(key = "exam-plan") {
+                    ExamPlanCard(
+                        deck = deck,
+                        onSetExam = { pickingExamDate = true },
+                        onRemoveExam = { store.setExamDate(deck.id, null) },
+                    )
                 }
                 items(deck.cards, key = { it.id }) { card ->
                     Card(
@@ -141,6 +149,17 @@ fun DeckDetailScreen(
             onConfirm = { name ->
                 store.renameDeck(deck.id, name)
                 renaming = false
+            },
+        )
+    }
+
+    if (pickingExamDate) {
+        ExamDatePickerDialog(
+            initialMillis = deck.examAtMillis,
+            onDismiss = { pickingExamDate = false },
+            onConfirm = { examAt ->
+                store.setExamDate(deck.id, examAt)
+                pickingExamDate = false
             },
         )
     }

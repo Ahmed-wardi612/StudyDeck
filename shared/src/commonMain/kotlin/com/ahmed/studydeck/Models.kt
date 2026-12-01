@@ -20,6 +20,7 @@ data class Deck(
     val id: String,
     val name: String,
     val cards: List<Flashcard> = emptyList(),
+    val examAtMillis: Long? = null,
 ) {
     fun dueCount(now: Long): Int = cards.count { it.dueAtMillis <= now }
 }

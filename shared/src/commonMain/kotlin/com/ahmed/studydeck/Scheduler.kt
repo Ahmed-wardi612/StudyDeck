@@ -23,8 +23,11 @@ object Scheduler {
     private const val EASY_BONUS = 1.3
     private const val RETRY_DELAY_MILLIS = 10 * MINUTE_MILLIS
 
-    /** Returns the card with its schedule updated after being rated at [now]. */
-    fun review(card: Flashcard, rating: Rating, now: Long): Flashcard {
+    /**
+     * Returns the card with its schedule updated after being rated at [now].
+     * If [examAtMillis] is set, intervals are shortened so the card is reviewed again before the exam.
+     */
+    fun review(card: Flashcard, rating: Rating, now: Long, examAtMillis: Long? = null): Flashcard {
         val q = rating.quality
         val newEase = max(MIN_EASE, card.easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)))
 
@@ -44,10 +47,11 @@ object Scheduler {
             2 -> 6
             else -> (card.intervalDays * newEase).roundToInt()
         }
-        val interval = when (rating) {
+        val normalInterval = when (rating) {
             Rating.Easy -> (baseInterval * EASY_BONUS).roundToInt()
             else -> baseInterval
         }.coerceAtLeast(1)
+        val interval = capIntervalForExam(normalInterval, examAtMillis, now)
 
         return card.copy(
             easeFactor = newEase,
@@ -58,8 +62,8 @@ object Scheduler {
     }
 
     /** Short label for when the card would come back, e.g. "10m", "1d", "2w". */
-    fun previewLabel(card: Flashcard, rating: Rating, now: Long): String {
-        val delayMillis = review(card, rating, now).dueAtMillis - now
+    fun previewLabel(card: Flashcard, rating: Rating, now: Long, examAtMillis: Long? = null): String {
+        val delayMillis = review(card, rating, now, examAtMillis).dueAtMillis - now
         val minutes = delayMillis / MINUTE_MILLIS
         val days = delayMillis / DAY_MILLIS
         return when {
