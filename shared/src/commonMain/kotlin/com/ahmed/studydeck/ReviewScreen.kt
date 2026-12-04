@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +48,6 @@ import androidx.compose.ui.unit.dp
  * Reviews the cards that are due in one deck.
  * Desktop keyboard shortcuts: Space = show answer, 1–4 = Again / Hard / Good / Easy.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReviewScreen(
     store: DeckStore,
@@ -131,7 +129,7 @@ fun ReviewScreen(
                     examAtMillis = deck.examAtMillis,
                     showAnswer = showAnswer,
                     remaining = queue.size,
-                    progress = if (sessionSize == 0) 0f else (sessionSize - queue.distinct().size).toFloat() / sessionSize,
+                    progress = (sessionSize - queue.distinct().size).toFloat() / sessionSize,
                     onShowAnswer = { showAnswer = true },
                     onRate = ::rate,
                 )

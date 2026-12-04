@@ -50,7 +50,7 @@ actual fun SyncScreen(store: DeckStore, onBack: () -> Unit) {
                 throw e
             } catch (e: SyncException) {
                 e.message
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 "Couldn't reach the desktop app. Check the address, that both devices are on the " +
                     "same Wi-Fi, and that the Sync screen is open on the computer."
             }

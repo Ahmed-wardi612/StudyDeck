@@ -41,7 +41,7 @@ class SyncServer(
                     }
                     val remote = try {
                         SyncJson.decodeFromString(AppData.serializer(), call.receiveText())
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         call.respond(HttpStatusCode.BadRequest)
                         return@post
                     }
@@ -66,11 +66,25 @@ class SyncServer(
     }
 }
 
+/** Name fragments of virtual network adapters (VMs, WSL, Docker…) that a phone can't reach. */
+private val VIRTUAL_ADAPTER_KEYWORDS = listOf(
+    "VirtualBox", "VMware", "Hyper-V", "vEthernet", "WSL", "Docker", "Virtual",
+)
+
+private fun NetworkInterface.isVirtualAdapter(): Boolean {
+    val names = listOfNotNull(displayName, name)
+    return VIRTUAL_ADAPTER_KEYWORDS.any { keyword ->
+        names.any { it.contains(keyword, ignoreCase = true) }
+    }
+}
+
 /** This computer's local network (Wi-Fi / Ethernet) IPv4 addresses. */
 fun localIpAddresses(): List<String> =
     NetworkInterface.getNetworkInterfaces().toList()
-        .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+        .filter { it.isUp && !it.isLoopback && !it.isVirtual && !it.isVirtualAdapter() }
         .flatMap { it.inetAddresses.toList() }
         .filterIsInstance<Inet4Address>()
         .filter { it.isSiteLocalAddress }
         .mapNotNull { it.hostAddress }
+        // VirtualBox's default host-only network
+        .filterNot { it.startsWith("192.168.56.") }

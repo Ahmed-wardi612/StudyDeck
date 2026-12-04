@@ -138,7 +138,7 @@ class DeckStore {
 
     private fun load(): AppData = try {
         readAppFile(FILE_NAME)?.let { json.decodeFromString(AppData.serializer(), it) } ?: AppData()
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         AppData()
     }
 

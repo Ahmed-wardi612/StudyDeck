@@ -1,6 +1,5 @@
 package com.ahmed.studydeck
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +19,14 @@ fun App() {
     val store = remember { DeckStore() }
     var screen by remember { mutableStateOf<Screen>(Screen.Decks) }
 
-    MaterialTheme {
+    StudyDeckTheme {
+        PlatformBackHandler(enabled = screen != Screen.Decks) {
+            screen = when (val current = screen) {
+                is Screen.Review -> Screen.DeckDetail(current.deckId)
+                else -> Screen.Decks
+            }
+        }
+
         when (val current = screen) {
             Screen.Decks -> DeckListScreen(
                 store = store,
