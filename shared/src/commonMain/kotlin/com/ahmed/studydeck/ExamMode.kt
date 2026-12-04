@@ -123,7 +123,7 @@ fun ExamPlanCard(
                     if (plan.readiness >= 1f) {
                         "Every card is learned. Keep reviewing what's due to stay sharp."
                     } else {
-                        "Review about ${plan.reviewsPerDay} cards a day to be ready in time."
+                        "Review about ${plan.reviewsPerDay} ${if (plan.reviewsPerDay == 1) "card" else "cards"} a day to be ready in time."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

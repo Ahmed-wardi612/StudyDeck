@@ -38,7 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,7 +79,8 @@ fun ReviewScreen(
     }
 
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    // Keep keyboard focus on the root so shortcuts work after the "Show answer" button disappears
+    LaunchedEffect(card?.id, showAnswer) { focusRequester.requestFocus() }
 
     Scaffold(
         topBar = {
@@ -95,15 +96,16 @@ fun ReviewScreen(
                 .padding(padding)
                 .focusRequester(focusRequester)
                 .focusable()
-                .onKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyUp || card == null) return@onKeyEvent false
+                .onPreviewKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyUp || card == null) return@onPreviewKeyEvent false
+                    val key = event.key
                     when {
-                        !showAnswer && event.key == Key.Spacebar -> showAnswer = true
-                        showAnswer && event.key == Key.One -> rate(Rating.Again)
-                        showAnswer && event.key == Key.Two -> rate(Rating.Hard)
-                        showAnswer && event.key == Key.Three -> rate(Rating.Good)
-                        showAnswer && event.key == Key.Four -> rate(Rating.Easy)
-                        else -> return@onKeyEvent false
+                        !showAnswer && key == Key.Spacebar -> showAnswer = true
+                        showAnswer && (key == Key.One || key == Key.NumPad1) -> rate(Rating.Again)
+                        showAnswer && (key == Key.Two || key == Key.NumPad2) -> rate(Rating.Hard)
+                        showAnswer && (key == Key.Three || key == Key.NumPad3) -> rate(Rating.Good)
+                        showAnswer && (key == Key.Four || key == Key.NumPad4) -> rate(Rating.Easy)
+                        else -> return@onPreviewKeyEvent false
                     }
                     true
                 },

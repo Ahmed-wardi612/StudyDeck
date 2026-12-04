@@ -192,7 +192,7 @@ private fun StudyHeader(dueCount: Int, onStudy: () -> Unit) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (dueCount == 0) "All caught up" else "$dueCount cards due",
+                    if (dueCount == 0) "All caught up" else "$dueCount ${if (dueCount == 1) "card" else "cards"} due",
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(

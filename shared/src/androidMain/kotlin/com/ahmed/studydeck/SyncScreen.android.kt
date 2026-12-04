@@ -71,7 +71,7 @@ actual fun SyncScreen(store: DeckStore, onBack: () -> Unit) {
             onValueChange = { address = it },
             label = { Text("Desktop address") },
             placeholder = { Text("192.168.1.20") },
-            supportingText = { Text("On the Android emulator, use 10.0.2.2") },
+            supportingText = { Text("Use the address shown on your computer") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth(),

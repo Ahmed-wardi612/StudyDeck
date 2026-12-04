@@ -73,7 +73,7 @@ fun DeckListScreen(
                             Column(Modifier.padding(16.dp)) {
                                 Text(deck.name, style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    "${deck.cards.size} cards · ${deck.dueCount(now)} due",
+                                    "${deck.cards.size} ${if (deck.cards.size == 1) "card" else "cards"} · ${deck.dueCount(now)} due",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

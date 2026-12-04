@@ -75,7 +75,7 @@ actual fun SyncScreen(store: DeckStore, onBack: () -> Unit) {
         }
 
         Text(
-            "Keep this screen open while syncing. Testing with the Android emulator? Use the address 10.0.2.2. " +
+            "Keep this screen open while syncing. " +
                 "If Windows asks about network access, allow it for private networks.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

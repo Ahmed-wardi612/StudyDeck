@@ -86,7 +86,7 @@ The shared logic (scheduling, exam planning and sync merging) is covered by unit
 2. On your phone, open StudyDeck and tap **Sync**. Enter the address and PIN, then tap **Sync now**.
 3. Done: both devices now have the same data. Sync again whenever you like.
 
-Both devices must be on the same Wi-Fi network. **Testing with the Android emulator?** Use the address `10.0.2.2`, which the emulator uses to reach the computer it runs on.
+Both devices must be on the same Wi-Fi network. Testing with the Android emulator? Use the Wi-Fi address shown on the desktop Sync screen.
 
 ---
 
