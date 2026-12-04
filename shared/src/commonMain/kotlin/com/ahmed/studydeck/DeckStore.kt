@@ -104,8 +104,12 @@ class DeckStore {
         deck.copy(cards = deck.cards.map { if (it.id == card.id) updated else it })
     }
 
-    /** Adds a ready-made deck so new users (and judges) can try the app right away. */
+    /**
+     * Adds a ready-made deck so new users (and judges) can try the app right away.
+     * It uses fixed IDs, so the sample deck merges when syncing instead of being duplicated.
+     */
     fun addSampleDeck() {
+        if (deck(SAMPLE_DECK_ID) != null) return
         val now = currentTimeMillis()
         val samples = listOf(
             "Which keyword declares a read-only variable in Kotlin?" to "val",
@@ -116,10 +120,16 @@ class DeckStore {
             "What are expect and actual used for?" to "expect declares an API in common code; actual provides each platform's implementation.",
         )
         val deck = Deck(
-            id = newId(),
+            id = SAMPLE_DECK_ID,
             name = "Kotlin basics (sample)",
-            cards = samples.map { (front, back) ->
-                Flashcard(id = newId(), front = front, back = back, dueAtMillis = now, updatedAt = now)
+            cards = samples.mapIndexed { index, (front, back) ->
+                Flashcard(
+                    id = "$SAMPLE_CARD_ID_PREFIX${index + 1}",
+                    front = front,
+                    back = back,
+                    dueAtMillis = now,
+                    updatedAt = now,
+                )
             },
             updatedAt = now,
         )
@@ -148,5 +158,7 @@ class DeckStore {
 
     private companion object {
         const val FILE_NAME = "studydeck.json"
+        const val SAMPLE_DECK_ID = "sample-kotlin-basics"
+        const val SAMPLE_CARD_ID_PREFIX = "sample-kotlin-"
     }
 }

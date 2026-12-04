@@ -8,31 +8,31 @@ Built for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/) 20
 
 | Android | Desktop |
 |---|---|
-| <img src="docs/screenshots/android-review.png.png" alt="Reviewing a card on Android" width="300"> | <img src="docs/screenshots/desktop-decks.png" alt="Deck list on Desktop" width="450"> |
-| <img src="docs/screenshots/android-exam.png.png" alt="Exam countdown on Android" width="300"> | <img src="docs/screenshots/desktop-sync.png" alt="Sync screen on Desktop" width="450"> |
+| <img src="docs/screenshots/android-review.png" alt="Reviewing a card on Android" width="300"> | <img src="docs/screenshots/desktop-decks.png" alt="Deck list on Desktop" width="450"> |
+| <img src="docs/screenshots/android-exam.png" alt="Exam countdown on Android" width="300"> | <img src="docs/screenshots/desktop-sync.png" alt="Sync screen on Desktop" width="450"> |
 
 ---
 
 ## Key features
 
-### 📅 Exam countdown mode
+### Exam countdown mode
 Give a deck an exam date and StudyDeck adapts to it:
 - **Readiness score:** "Exam in 5 days · 40% ready", with a progress bar (a card counts as learned after 3 successful reviews in a row).
 - **Daily target:** "Review about 8 cards a day to be ready in time."
 - **Exam-aware scheduling:** review intervals are capped so every card comes back at least once more before the exam, and cards already scheduled past the exam are pulled forward.
 
-### 🔄 Phone ↔ Desktop sync over Wi-Fi
+### Phone ↔ Desktop sync over Wi-Fi
 - The desktop app shows its local address and a 6-digit PIN; the phone connects to it over your Wi-Fi.
 - Both devices end up with the same decks, cards, review progress, exam dates and deletions.
 - Edits made on both devices are merged card by card (newest change wins), and deletions sync too.
 - No account, no server, no internet connection: your data never leaves your own devices.
 
-### 🧠 Spaced repetition (SM-2)
+### Spaced repetition (SM-2)
 - Rate each card **Again / Hard / Good / Easy**; each button shows when the card will come back (10m, 1d, 6d…).
 - Forgotten cards return at the end of the session.
 - Progress bar and session summary.
 
-### ✨ And also
+### And also
 - Create, edit, rename and delete decks and cards.
 - One-tap **sample deck** to try the app immediately.
 - **Desktop keyboard shortcuts:** `Space` shows the answer, `1`–`4` rate the card.

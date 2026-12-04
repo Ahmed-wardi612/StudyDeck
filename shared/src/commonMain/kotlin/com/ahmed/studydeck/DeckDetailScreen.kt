@@ -1,6 +1,7 @@
 package com.ahmed.studydeck
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -73,36 +75,41 @@ fun DeckDetailScreen(
                 modifier = Modifier.padding(padding),
             )
         } else {
-            LazyColumn(
+            Box(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                item(key = "study-header") {
-                    StudyHeader(dueCount = deck.dueCount(currentTimeMillis()), onStudy = onStudy)
-                }
-                item(key = "exam-plan") {
-                    ExamPlanCard(
-                        deck = deck,
-                        onSetExam = { pickingExamDate = true },
-                        onRemoveExam = { store.setExamDate(deck.id, null) },
-                    )
-                }
-                items(deck.cards, key = { it.id }) { card ->
-                    Card(
-                        onClick = { editingCard = card },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(card.front, style = MaterialTheme.typography.titleSmall)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                card.back,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                LazyColumn(
+                    modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item(key = "study-header") {
+                        StudyHeader(dueCount = deck.dueCount(currentTimeMillis()), onStudy = onStudy)
+                    }
+                    item(key = "exam-plan") {
+                        ExamPlanCard(
+                            deck = deck,
+                            onSetExam = { pickingExamDate = true },
+                            onRemoveExam = { store.setExamDate(deck.id, null) },
+                        )
+                    }
+                    items(deck.cards, key = { it.id }) { card ->
+                        Card(
+                            onClick = { editingCard = card },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(card.front, style = MaterialTheme.typography.titleSmall)
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    card.back,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }

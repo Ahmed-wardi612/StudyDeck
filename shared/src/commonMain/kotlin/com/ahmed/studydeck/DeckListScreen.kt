@@ -1,11 +1,13 @@
 package com.ahmed.studydeck
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -21,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -53,29 +56,34 @@ fun DeckListScreen(
                 OutlinedButton(onClick = { store.addSampleDeck() }) { Text("Add sample deck") }
             }
         } else {
-            LazyColumn(
+            Box(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                items(store.decks, key = { it.id }) { deck ->
-                    Card(
-                        onClick = { onOpenDeck(deck.id) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(deck.name, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                "${deck.cards.size} cards · ${deck.dueCount(now)} due",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            deck.examSummary(now)?.let { summary ->
+                LazyColumn(
+                    modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(store.decks, key = { it.id }) { deck ->
+                        Card(
+                            onClick = { onOpenDeck(deck.id) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(deck.name, style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    summary,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    "${deck.cards.size} cards · ${deck.dueCount(now)} due",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                deck.examSummary(now)?.let { summary ->
+                                    Text(
+                                        summary,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                             }
                         }
                     }
